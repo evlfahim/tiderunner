@@ -1,8 +1,8 @@
 {
   "name": "tiderunner",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Browser endless runner with rising tide, water pressure, and directional currents; daily seed.",
+  "main": "src/core/index.ts",
   "scripts": {
     "test": "vitest run",
     "build": "tsc",
@@ -15,5 +15,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "exports": {
+    ".": "./src/core/index.ts"
   }
 }
