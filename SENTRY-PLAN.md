@@ -29,7 +29,7 @@ Keep src/core pure TypeScript (seed, tide, currents, physics, scoring) with no D
 
 ## Steps
 - [x] 1. npm init -y; npm i -D typescript vitest; npm pkg set scripts.test='vitest run' scripts.build='tsc' scripts.dev='vite'
-- [ ] 2. Add tsconfig.json and src/core/types.ts; run npx tsc --noEmit
+- [x] 2. Add tsconfig.json and src/core/types.ts; run npx tsc --noEmit
 - [ ] 3. Implement seeded RNG and daily seed in src/core/seed.ts; run npx vitest run src/core/seed.test.ts
 - [ ] 4. Implement tide and current model in src/core/tide.ts; run npx vitest run src/core/tide.test.ts
 - [ ] 5. Implement runner physics and input mapping in src/core/runner.ts; run npx vitest run src/core/runner.test.ts
