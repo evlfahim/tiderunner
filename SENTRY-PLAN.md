@@ -34,7 +34,7 @@ Keep src/core pure TypeScript (seed, tide, currents, physics, scoring) with no D
 - [x] 4. Implement tide and current model in src/core/tide.ts; run npx vitest run src/core/tide.test.ts
 - [x] 5. Implement runner physics and input mapping in src/core/runner.ts; run npx vitest run src/core/runner.test.ts
 - [x] 6. Implement procedural track/obstacle generation in src/core/track.ts; run npx vitest run src/core/track.test.ts
-- [ ] 7. Implement scoring, pressure, and run-code encoding in src/core/score.ts; run npx vitest run src/core/score.test.ts
+- [x] 7. Implement scoring, pressure, and run-code encoding in src/core/score.ts; run npx vitest run src/core/score.test.ts
 - [ ] 8. Add Canvas renderer and HUD in src/ui/render.ts; run npm run build
 - [ ] 9. Add game loop, pause/restart, keyboard and touch input in src/ui/main.ts; run npm run dev
 - [ ] 10. Add local best-run and daily-run storage in src/ui/storage.ts; run npx vitest run src/ui/storage.test.ts
