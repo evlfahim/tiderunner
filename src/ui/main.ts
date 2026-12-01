@@ -11,6 +11,7 @@ import {
 import { pressureReading, computeScore, encodeRunCode, runCodeFrom } from '../core/score';
 import type { RunOutcome, ScoreBreakdown } from '../core/types';
 import { Renderer } from './render';
+import { createStorage, type StoredRun } from './storage';
 
 const STORAGE_KEY = 'tiderunner:muted';
 const REDUCED_KEY = 'tiderunner:reduced-motion';
@@ -96,6 +97,8 @@ function main(): void {
   const canvas = document.getElementById('game') as HTMLCanvasElement | null;
   if (!canvas) throw new Error('Canvas #game not found');
   const runCodeEl = document.getElementById('run-code');
+  const bestEl = document.getElementById('best-run');
+  const storage = createStorage();
   const renderer = new Renderer(canvas);
   const audio = new TinyAudio();
 
@@ -115,12 +118,37 @@ function main(): void {
     else runCodeEl.style.display = 'none';
   };
 
+  const showBest = (best: StoredRun | null, daily: StoredRun | null): void => {
+    if (!bestEl) return;
+    if (!best && !daily) { bestEl.style.display = 'none'; return; }
+    const parts: string[] = [];
+    if (best) parts.push(`Best ${best.score} (${best.date})`);
+    if (daily) parts.push(`Today ${daily.score}`);
+    bestEl.textContent = parts.join(' · ');
+    bestEl.style.display = 'block';
+  };
+
+  const refreshBest = (): void => {
+    showBest(storage.loadBest(), storage.loadDaily(game.date));
+  };
+  refreshBest();
+
   const finalize = (outcome: RunOutcome): void => {
     if (game.outcome) return;
     game.outcome = outcome;
     game.score = computeScore(game.runner.distance, game.nearMiss, game.currentZoneCount);
     game.runCode = encodeRunCode(runCodeFrom(game.seed, game.date, game.score.total, outcome));
     showRunCode(game.runCode);
+    storage.recordRun({
+      date: game.date,
+      seed: game.seed,
+      score: game.score.total,
+      distance: game.runner.distance,
+      outcome,
+      runCode: game.runCode,
+      timestamp: Date.now(),
+    });
+    refreshBest();
     if (outcome === 'crashed') audio.crash();
     else if (outcome === 'drowned') audio.drown();
   };
