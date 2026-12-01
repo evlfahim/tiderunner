@@ -1,2 +1,3 @@
 - 2026-12-01 04:14 Step 1 done: Initialized npm project (tiderunner), installed typescript, vitest, and vite (vite needed for the dev script), set scripts test/build/dev. Verified tsc/vitest/vite versions run.
 - 2026-12-01 04:20 Step 2 done: Added tsconfig.json (strict, ES2022, bundler resolution, noEmit) and src/core/types.ts (seed, tide, currents, runner, pressure, score, run-code types). npx tsc --noEmit passes.
+- 2026-12-01 04:14 Step 2 done: Added tsconfig.json (strict TypeScript, ES2022, bundler resolution, noEmit) and src/core/types.ts with pure core types (Seed, Rect, CurrentZone, TideModel, Obstacle, RunnerState, RunnerInput, PressureReading, ScoreBreakdown, RunOutcome, RunCode, RunResult, DailySeed). Verified with npx tsc --noEmit (passes).
