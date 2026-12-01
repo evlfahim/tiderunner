@@ -39,5 +39,5 @@ Keep src/core pure TypeScript (seed, tide, currents, physics, scoring) with no D
 - [x] 9. Add game loop, pause/restart, keyboard and touch input in src/ui/main.ts; run npm run dev
 - [x] 10. Add local best-run and daily-run storage in src/ui/storage.ts; run npx vitest run src/ui/storage.test.ts
 - [x] 11. Add accessibility, reduced-motion, mute, and mobile layout pass; run npm run build
-- [ ] 12. Add end-to-end smoke test for daily seed determinism and run-code round trip; run npx vitest run
+- [x] 12. Add end-to-end smoke test for daily seed determinism and run-code round trip; run npx vitest run
 - [ ] 13. Write README.md with run instructions, controls, daily-seed rules, and plugin API; run npm test
