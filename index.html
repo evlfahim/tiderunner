@@ -3,17 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#08131f" />
+    <meta name="description" content="TideRunner — a daily-seed endless runner with rising tide and currents." />
     <title>TideRunner</title>
     <style>
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html, body { height: 100%; background: #08131f; overflow: hidden; font-family: system-ui, sans-serif; }
+      body { -webkit-tap-highlight-color: transparent; }
       #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
       #stage { position: relative; flex: 1; min-height: 0; }
       canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      .skip-link {
+        position: absolute; top: 8px; left: 8px; z-index: 20;
+        background: #ffd166; color: #08131f; font-weight: 700;
+        padding: 8px 12px; border-radius: 8px; text-decoration: none;
+        transform: translateY(-200%); transition: transform 0.15s ease;
+      }
+      .skip-link:focus { transform: translateY(0); outline: 3px solid #ffffff; }
+      #status {
+        position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+        max-width: 92%; padding: 6px 12px; border-radius: 8px;
+        background: rgba(4,16,30,0.75); color: #eaf6ff; font-size: 13px;
+        letter-spacing: 0.3px; pointer-events: none; display: none; z-index: 10;
+      }
+      #status.visible { display: block; }
       #touch-controls {
         position: absolute; left: 0; right: 0; bottom: 0;
         display: flex; justify-content: space-between; align-items: flex-end;
-        padding: 10px; pointer-events: none; gap: 8px;
+        padding: 10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+        pointer-events: none; gap: 8px;
       }
       .tc-group { display: flex; gap: 8px; pointer-events: auto; }
       .tc-btn {
@@ -22,8 +40,22 @@
         color: #eaf6ff; font-size: 20px; font-weight: 700;
         display: flex; align-items: center; justify-content: center;
         user-select: none; -webkit-user-select: none; touch-action: none;
+        cursor: pointer;
       }
       .tc-btn:active { background: rgba(60,140,190,0.6); }
+      .tc-btn:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+      #toolbar {
+        position: absolute; right: 10px; bottom: calc(84px + env(safe-area-inset-bottom));
+        display: flex; flex-direction: column; gap: 6px; z-index: 5;
+      }
+      .tool-btn {
+        min-width: 44px; min-height: 44px; border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.22); background: rgba(10,30,50,0.6);
+        color: #eaf6ff; font-size: 16px; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .tool-btn:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+      .tool-btn[aria-pressed="true"] { background: rgba(60,140,190,0.7); border-color: #ffd166; }
       #best-run {
         position: absolute; left: 50%; bottom: 116px; transform: translateX(-50%);
         background: rgba(4,16,30,0.6); color: #ffd98a; padding: 4px 10px;
@@ -38,15 +70,36 @@
       }
       @media (hover: hover) and (pointer: fine) {
         #touch-controls { display: none; }
+        #toolbar { bottom: 12px; right: 12px; flex-direction: row; }
+      }
+      @media (max-width: 480px) {
+        .tc-btn { min-width: 64px; min-height: 64px; font-size: 24px; }
+        #toolbar { bottom: calc(96px + env(safe-area-inset-bottom)); }
+        #best-run { bottom: 132px; font-size: 10px; }
+        #run-code { bottom: 100px; font-size: 11px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .skip-link { transition: none; }
+      }
+      @media (prefers-contrast: more) {
+        .tc-btn, .tool-btn { border-color: #ffffff; background: rgba(0,0,0,0.75); }
       }
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#stage">Skip to game</a>
     <div id="app">
-      <div id="stage">
-        <canvas id="game"></canvas>
-        <div id="run-code"></div>
-        <div id="best-run"></div>
+      <div id="stage" role="application" aria-label="TideRunner game. Use arrow keys or WASD to move, Space to jump, S to slide, P to pause.">
+        <canvas id="game" aria-hidden="true"></canvas>
+        <div id="status" role="status" aria-live="polite"></div>
+        <div id="run-code" aria-hidden="true"></div>
+        <div id="best-run" aria-hidden="true"></div>
+        <div id="toolbar" aria-label="Game controls">
+          <button class="tool-btn" id="btn-pause" aria-label="Pause or resume" aria-pressed="false">❚❚</button>
+          <button class="tool-btn" id="btn-mute" aria-label="Toggle sound" aria-pressed="false">♪</button>
+          <button class="tool-btn" id="btn-motion" aria-label="Toggle reduced motion" aria-pressed="false">◐</button>
+          <button class="tool-btn" id="btn-restart" aria-label="Restart run">↻</button>
+        </div>
         <div id="touch-controls">
           <div class="tc-group">
             <button class="tc-btn" id="btn-left" aria-label="Move left">◀</button>

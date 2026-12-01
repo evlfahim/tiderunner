@@ -101,6 +101,15 @@ function main(): void {
   const storage = createStorage();
   const renderer = new Renderer(canvas);
   const audio = new TinyAudio();
+  const statusEl = document.getElementById('status');
+  let statusTimer = 0;
+  const announce = (msg: string, ms = 2500): void => {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.classList.add('visible');
+    window.clearTimeout(statusTimer);
+    statusTimer = window.setTimeout(() => statusEl.classList.remove('visible'), ms);
+  };
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let reducedMotion = reducedMotionQuery.matches;
@@ -111,6 +120,18 @@ function main(): void {
   } catch { /* ignore */ }
 
   let game = createGame();
+
+  const btnPause = document.getElementById('btn-pause');
+  const btnMute = document.getElementById('btn-mute');
+  const btnMotion = document.getElementById('btn-motion');
+  const btnRestart = document.getElementById('btn-restart');
+  const syncToolbar = (): void => {
+    btnPause?.setAttribute('aria-pressed', game.paused ? 'true' : 'false');
+    btnMute?.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
+    btnMotion?.setAttribute('aria-pressed', reducedMotion ? 'true' : 'false');
+    btnMute?.setAttribute('aria-label', audio.muted ? 'Unmute sound' : 'Mute sound');
+    btnMotion?.setAttribute('aria-label', reducedMotion ? 'Disable reduced motion' : 'Enable reduced motion');
+  };
 
   const showRunCode = (code: string | null): void => {
     if (!runCodeEl) return;
@@ -151,23 +172,35 @@ function main(): void {
     refreshBest();
     if (outcome === 'crashed') audio.crash();
     else if (outcome === 'drowned') audio.drown();
+    announce(`Run finished: ${outcome}. Score ${game.score.total}.`, 5000);
+    syncToolbar();
   };
 
   const restart = (): void => {
     game = createGame();
     showRunCode(null);
+    announce('Run restarted.');
+    syncToolbar();
   };
 
   const togglePause = (): void => {
     if (game.outcome) return;
     game.paused = !game.paused;
+    announce(game.paused ? 'Paused' : 'Resumed', 1200);
+    syncToolbar();
   };
 
-  const toggleMute = (): void => { audio.toggleMute(); };
+  const toggleMute = (): void => {
+    const m = audio.toggleMute();
+    announce(m ? 'Sound off' : 'Sound on', 1200);
+    syncToolbar();
+  };
 
   const toggleReducedMotion = (): void => {
     reducedMotion = !reducedMotion;
     try { localStorage.setItem(REDUCED_KEY, reducedMotion ? '1' : '0'); } catch { /* ignore */ }
+    announce(reducedMotion ? 'Reduced motion on' : 'Reduced motion off', 1200);
+    syncToolbar();
   };
 
   const doJump = (): void => {
@@ -236,6 +269,12 @@ function main(): void {
   bindHold('btn-slide', doSlide, () => {});
   bindHold('btn-left', () => setLateral('left', true), () => setLateral('left', false));
   bindHold('btn-right', () => setLateral('right', true), () => setLateral('right', false));
+
+  btnPause?.addEventListener('click', togglePause);
+  btnMute?.addEventListener('click', toggleMute);
+  btnMotion?.addEventListener('click', toggleReducedMotion);
+  btnRestart?.addEventListener('click', restart);
+  syncToolbar();
 
   // Tap canvas to pause/resume
   canvas.addEventListener('pointerdown', () => {
