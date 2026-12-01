@@ -28,7 +28,7 @@ Plain web app: TypeScript, Canvas 2D, Vite, Vitest; no paid services; runs local
 Keep src/core pure TypeScript (seed, tide, currents, physics, scoring) with no DOM/Canvas imports; src/ui renders and forwards input; expose core as an ESM module/plugin factory so it can be embedded in another page, game shell, or editor without the runner UI.
 
 ## Steps
-- [ ] 1. npm init -y; npm i -D typescript vitest; npm pkg set scripts.test='vitest run' scripts.build='tsc' scripts.dev='vite'
+- [x] 1. npm init -y; npm i -D typescript vitest; npm pkg set scripts.test='vitest run' scripts.build='tsc' scripts.dev='vite'
 - [ ] 2. Add tsconfig.json and src/core/types.ts; run npx tsc --noEmit
 - [ ] 3. Implement seeded RNG and daily seed in src/core/seed.ts; run npx vitest run src/core/seed.test.ts
 - [ ] 4. Implement tide and current model in src/core/tide.ts; run npx vitest run src/core/tide.test.ts
